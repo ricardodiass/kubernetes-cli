@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Compatibility entry point for the original script name."""
 
-from kubernetes_cli import main
+import kubernetes_cli
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(kubernetes_cli.main())
