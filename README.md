@@ -224,6 +224,45 @@ Para o funcionamento, conceda ao usuário da ferramenta somente as permissões n
 
 Evite utilizar credenciais administrativas permanentes quando uma permissão de leitura restrita for suficiente. Proteja o kubeconfig, pois ele pode conter credenciais de acesso ao cluster.
 
+## Solução de problemas
+
+### Erro 401 ou 403 ao consultar Pods
+
+Verifique primeiro se o kubeconfig aponta para o cluster e para o contexto esperados:
+
+```bash
+kubectl config current-context
+kubectl config get-contexts
+```
+
+Confira se a identidade atual pode listar Pods em todos os namespaces:
+
+```bash
+kubectl auth can-i list pods --all-namespaces
+```
+
+Para uma consulta limitada a um namespace, por exemplo `default`, verifique:
+
+```bash
+kubectl auth can-i list pods -n default
+```
+
+Se o resultado for `no`, solicite ao administrador do cluster uma permissão RBAC de leitura (`list` para o recurso `pods`) no escopo necessário. A consulta global exige permissão no escopo do cluster; a consulta por namespace pode ser autorizada com uma Role e uma RoleBinding naquele namespace. Evite resolver o problema usando credenciais administrativas permanentes.
+
+### Contexto ou kubeconfig incorreto
+
+Se o comando estiver consultando o cluster errado, selecione o contexto correto:
+
+```bash
+kubectl config use-context NOME_DO_CONTEXTO
+```
+
+Se precisar usar outro arquivo de configuração, defina `KUBECONFIG` antes de executar a ferramenta:
+
+```bash
+export KUBECONFIG=/caminho/para/kubeconfig
+```
+
 ## Limitações atuais
 
 - Não permite selecionar um contexto por argumento; utiliza o contexto ativo no kubeconfig.
