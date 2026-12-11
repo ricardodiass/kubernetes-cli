@@ -20,9 +20,7 @@ def get_pods_all_namespaces(api: client.CoreV1Api) -> list[V1Pod]:
     return api.list_pod_for_all_namespaces().items
 
 
-def get_pods_from_namespace(
-    api: client.CoreV1Api, namespace: str
-) -> list[V1Pod]:
+def get_pods_from_namespace(api: client.CoreV1Api, namespace: str) -> list[V1Pod]:
     """Return Pods from one namespace."""
     return api.list_namespaced_pod(namespace).items
 
@@ -32,11 +30,7 @@ def get_images_from_pod(pod: V1Pod) -> list[str]:
     if pod.spec is None or pod.spec.containers is None:
         return []
 
-    return [
-        container.image
-        for container in pod.spec.containers
-        if container.image
-    ]
+    return [container.image for container in pod.spec.containers if container.image]
 
 
 def build_table_rows(pods: list[V1Pod]) -> list[list[str]]:
