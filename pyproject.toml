@@ -11,3 +11,6 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["kubernetes_cli"]
+
+[tool.ruff.lint.per-file-ignores]
+"kubernetes-get-images.py" = ["I001"]
