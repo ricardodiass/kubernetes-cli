@@ -1,5 +1,7 @@
 # Kubernetes CLI — Kubernetes Image Inspector
 
+[![CI](https://github.com/ricardodiass/kubernetes-cli/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ricardodiass/kubernetes-cli/actions/workflows/ci.yml)
+
 Ferramenta de linha de comando desenvolvida em Python para consultar Pods em um cluster Kubernetes e exibir as imagens utilizadas pelos contêineres em uma tabela.
 
 O script utiliza o contexto configurado no kubeconfig local e permite consultar todos os namespaces ou limitar a consulta a um namespace específico.
@@ -11,6 +13,9 @@ O script utiliza o contexto configurado no kubeconfig local e permite consultar 
 - Exibe o nome de cada Pod e as imagens dos contêineres associados.
 - Organiza os resultados em uma tabela no terminal.
 - Aplica cores aos nomes dos Pods e às imagens para facilitar a leitura.
+- Trata erros comuns de kubeconfig, autenticação e autorização com mensagens objetivas.
+- Inclui testes automatizados sem exigir conexão com um cluster Kubernetes.
+- Executa verificações de estilo e testes pelo GitHub Actions.
 
 > **Escopo atual:** a ferramenta lista os contêineres regulares definidos em `spec.containers`. Não coleta imagens de init containers nem de ephemeral containers. O projeto é uma ferramenta simples de consulta e não altera recursos do cluster.
 
@@ -40,19 +45,35 @@ flowchart LR
 | Tabulate | Formatação dos resultados em tabela |
 | kind | Criação opcional de cluster local |
 | Docker | Runtime utilizado pelo kind |
+| Pytest | Testes automatizados |
+| Ruff | Análise estática e formatação |
+| GitHub Actions | Integração contínua |
 
 ## Estrutura do repositório
 
 ```text
 .
 ├── kubernetes-get-images.py
+├── kubernetes_cli.py
 ├── requirements.txt
+├── requirements-dev.txt
+├── pyproject.toml
 ├── config.yml
-└── nginx.yml
+├── nginx.yml
+├── tests/
+│   └── test_kubernetes_cli.py
+└── .github/
+    └── workflows/
+        └── ci.yml
 ```
 
-- `kubernetes-get-images.py`: implementação da CLI.
-- `requirements.txt`: dependências Python.
+- `kubernetes_cli.py`: lógica principal da ferramenta e tratamento de erros.
+- `kubernetes-get-images.py`: ponto de entrada mantido para compatibilidade com os comandos existentes.
+- `requirements.txt`: dependências necessárias para executar a CLI.
+- `requirements-dev.txt`: dependências adicionais para testes e qualidade.
+- `pyproject.toml`: configurações do Pytest e Ruff.
+- `tests/`: testes unitários com simulação da API Kubernetes.
+- `.github/workflows/ci.yml`: workflow de integração contínua.
 - `config.yml`: configuração de cluster local Kind com um nó control-plane e dois workers.
 - `nginx.yml`: manifesto de exemplo que cria um Deployment com um Pod contendo os contêineres Nginx e Alpine.
 
@@ -88,7 +109,13 @@ Instale as dependências:
 
 ```bash
 python -m pip install --upgrade pip
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+```
+
+Para executar os testes ou as verificações de qualidade, instale também as dependências de desenvolvimento:
+
+```bash
+python -m pip install -r requirements-dev.txt
 ```
 
 ## Configurar o acesso ao cluster
@@ -160,6 +187,25 @@ A saída é apresentada em formato de tabela. O resultado depende dos Pods exist
 
 Os nomes e as imagens acima são ilustrativos; os valores reais são obtidos da API do cluster consultado.
 
+## Testes automatizados e qualidade
+
+A suíte usa objetos simulados da API Kubernetes. **Não é necessário iniciar um cluster, configurar kubeconfig ou ter acesso à internet para executar os testes depois de instalar as dependências.**
+
+Execute os testes:
+
+```bash
+pytest -q
+```
+
+Verifique o código com Ruff:
+
+```bash
+ruff check .
+ruff format --check .
+```
+
+O GitHub Actions executa essas três verificações em pushes e pull requests para `main`, usando Python 3.10 e 3.12.
+
 ## Ambiente local de testes com kind (opcional)
 
 O repositório inclui `config.yml` para criar um cluster Kind com três nós: um control-plane e dois workers.
@@ -224,6 +270,8 @@ Para o funcionamento, conceda ao usuário da ferramenta somente as permissões n
 
 Evite utilizar credenciais administrativas permanentes quando uma permissão de leitura restrita for suficiente. Proteja o kubeconfig, pois ele pode conter credenciais de acesso ao cluster.
 
+A ferramenta apresenta mensagens específicas para erros comuns: kubeconfig ausente ou inválido, autenticação recusada (HTTP 401), falta de autorização RBAC (HTTP 403) e namespace inexistente (HTTP 404).
+
 ## Solução de problemas
 
 ### Erro 401 ou 403 ao consultar Pods
@@ -269,7 +317,6 @@ export KUBECONFIG=/caminho/para/kubeconfig
 - Não permite filtrar por label, nome de Pod ou Deployment.
 - Não exibe status, namespace, nós, tags separadas ou digest das imagens.
 - Não inclui init containers nem ephemeral containers.
-- Não possui testes automatizados ou workflow de integração contínua neste repositório.
 
 ## Melhorias futuras
 
@@ -277,8 +324,8 @@ export KUBECONFIG=/caminho/para/kubeconfig
 - Permitir selecionar o contexto Kubernetes por argumento.
 - Exibir namespace, status do Pod e imagens com seus respectivos contêineres.
 - Incluir init containers e ephemeral containers na consulta.
-- Implementar testes automatizados e integração contínua.
 - Publicar a ferramenta como pacote instalável com um comando CLI.
+- Adicionar filtros por labels e seleção de contexto por argumento.
 
 ## Autor
 
